@@ -4,6 +4,7 @@ const router = express.Router();
 
 const {
     registerUser,
+    resendOTP,
     verifyOTP,
     loginUser,
     getAllUsers
@@ -13,6 +14,9 @@ const { protect, adminOnly } = require('../middleware/auth');
 
 // Register
 router.post('/register', registerUser);
+
+// Resend verification OTP
+router.post('/resend-otp', resendOTP);
 
 // Verify email OTP
 router.post('/verify-otp', verifyOTP);

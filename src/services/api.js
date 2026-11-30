@@ -41,6 +41,25 @@ export const verifyOTP = async (email, otp) => {
   return data
 }
 
+// Resend OTP
+export const resendOTP = async (email) => {
+  const response = await fetch(`${API_URL}/auth/resend-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email })
+  })
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    const error = new Error(data.message || 'Failed to resend OTP')
+    error.resendAvailableIn = data.resendAvailableIn
+    throw error
+  }
+
+  return data
+}
+
 // Login
 export const loginUser = async (credentials) => {
   const response = await fetch(`${API_URL}/auth/login`, {
