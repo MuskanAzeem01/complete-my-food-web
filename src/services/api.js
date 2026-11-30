@@ -1,5 +1,5 @@
 
-const API_URL = 'http://localhost:5000/api'
+const API_URL = 'https://complete-my-food-web-bkhp.vercel.app/api'
 
 // Admin authorization headers
 const getAdminHeaders = () => ({
