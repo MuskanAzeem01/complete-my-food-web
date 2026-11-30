@@ -15,10 +15,12 @@ export default function Navbar() {
   const { count } = useCart()
   const [open, setOpen] = useState(false)
 
+  const isLoggedIn = !!localStorage.getItem('spicybite-token')
+
   const nav = [
     ['Home', '/'],
     ['Menu', '/menu'],
-    ['Track Order', '/track'],
+    ...(isLoggedIn ? [['Track Order', '/track']] : []),
     ['Contact', '/contact']
   ]
 
@@ -58,15 +60,31 @@ export default function Navbar() {
         {/* Actions */}
         <div className="nav-actions modern-nav-actions">
 
-          <Link
-            className="login-link modern-login"
-            to="/login"
-            onClick={() => setOpen(false)}
-          >
-            <UserRound size={17} />
-            <span>Login</span>
-            <ArrowUpRight size={14} className="login-arrow" />
-          </Link>
+          {!isLoggedIn && (
+            <Link
+              className="login-link modern-login"
+              to="/login"
+              onClick={() => setOpen(false)}
+            >
+              <UserRound size={17} />
+              <span>Login</span>
+              <ArrowUpRight size={14} className="login-arrow" />
+            </Link>
+          )}
+
+          {isLoggedIn && (
+            <button
+              className="login-link modern-login"
+              onClick={() => {
+                localStorage.removeItem('spicybite-token')
+                localStorage.removeItem('spicybite-user')
+                window.location.reload()
+              }}
+            >
+              <UserRound size={17} />
+              <span>Logout</span>
+            </button>
+          )}
 
           <Link
             className="cart-button modern-cart"

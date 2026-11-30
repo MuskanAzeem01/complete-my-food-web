@@ -12,38 +12,34 @@ import {
   Star
 } from 'lucide-react'
 import { useState, useEffect } from 'react'
-import { foods, categories } from '../data/foods'
+import { getFoods } from '../services/api'
 import FoodCard from '../components/FoodCard'
 import SectionTitle from '../components/SectionTitle'
+
+const categories = ['All', 'Burgers', 'Pizza', 'Chicken', 'Sides', 'Drinks']
 
 const slides = [
   {
     tag: 'THE ULTIMATE CRAVING',
     title: 'Burgers that\nhit different.',
-    description:
-      'Juicy, cheesy, messy in the best way. Your favourite burger, made fresh and delivered hot.',
-    image:
-      'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1400&q=90',
+    description: 'Juicy, cheesy, messy in the best way. Your favourite burger, made fresh and delivered hot.',
+    image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1400&q=90',
     label: 'Signature Burger',
     number: '01'
   },
   {
     tag: 'FRESH FROM OUR KITCHEN',
     title: 'Good food.\nGreat mood.',
-    description:
-      'From crispy bites to irresistible flavours, find something worth getting excited about.',
-    image:
-      'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1400&q=90',
+    description: 'From crispy bites to irresistible flavours, find something worth getting excited about.',
+    image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1400&q=90',
     label: 'Freshly prepared',
     number: '02'
   },
   {
     tag: 'MADE TO BE SHARED',
     title: 'A little spice.\nA lot of love.',
-    description:
-      'Treat yourself to a delicious spread of comfort food. Because every meal deserves a little extra.',
-    image:
-      'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1400&q=90',
+    description: 'Treat yourself to a delicious spread of comfort food. Because every meal deserves a little extra.',
+    image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1400&q=90',
     label: 'Food & friends',
     number: '03'
   }
@@ -53,6 +49,29 @@ export default function Home() {
   const [category, setCategory] = useState('All')
   const [search, setSearch] = useState('')
   const [slide, setSlide] = useState(0)
+
+  const [foods, setFoods] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  // Fetch foods from MongoDB through backend API
+  useEffect(() => {
+    const fetchFoods = async () => {
+      try {
+        setLoading(true)
+        const data = await getFoods()
+        setFoods(data)
+        setError('')
+      } catch (err) {
+        setError('Unable to load foods. Please try again.')
+        console.error(err)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchFoods()
+  }, [])
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -72,6 +91,7 @@ export default function Home() {
 
   const list = foods.filter(
     f =>
+      f.isAvailable !== false &&
       (category === 'All' || f.category === category) &&
       f.name.toLowerCase().includes(search.toLowerCase())
   )
@@ -83,9 +103,7 @@ export default function Home() {
       {/* HERO SLIDER */}
 
       <section className="modern-hero container">
-
         <div className="modern-hero-copy" key={`copy-${slide}`}>
-
           <div className="hero-tag">
             <span className="hero-tag-dot"></span>
             {currentSlide.tag}
@@ -144,9 +162,7 @@ export default function Home() {
         {/* SLIDER VISUAL */}
 
         <div className="modern-hero-visual">
-
           <div className="hero-image-stage">
-
             <div className="hero-image-backdrop"></div>
 
             <img
@@ -179,13 +195,9 @@ export default function Home() {
               <span className="slide-number-line"></span>
               <span>03</span>
             </div>
-
           </div>
 
-          {/* Slider controls */}
-
           <div className="hero-slider-controls">
-
             <div className="hero-slider-dots">
               {slides.map((item, index) => (
                 <button
@@ -198,25 +210,16 @@ export default function Home() {
             </div>
 
             <div className="hero-slider-arrows">
-              <button
-                onClick={prevSlide}
-                aria-label="Previous slide"
-              >
+              <button onClick={prevSlide} aria-label="Previous slide">
                 <ChevronLeft size={20} />
               </button>
 
-              <button
-                onClick={nextSlide}
-                aria-label="Next slide"
-              >
+              <button onClick={nextSlide} aria-label="Next slide">
                 <ChevronRight size={20} />
               </button>
             </div>
-
           </div>
-
         </div>
-
       </section>
 
       {/* BENEFITS */}
@@ -244,7 +247,6 @@ export default function Home() {
       {/* POPULAR FOOD */}
 
       <section className="menu-section container modern-popular">
-
         <SectionTitle
           eyebrow="A LITTLE BIT OF EVERYTHING"
           title="Cravings worth sharing."
@@ -278,17 +280,34 @@ export default function Home() {
           ))}
         </div>
 
-        <div className="food-grid">
-          {list.slice(0, 6).map(f => (
-            <FoodCard key={f.id} food={f} />
-          ))}
-        </div>
-
-        {list.length === 0 && (
+        {loading && (
           <div className="empty-state">
-            <h2>No dishes found</h2>
-            <p>Try searching for something else.</p>
+            <p>Loading delicious food...</p>
           </div>
+        )}
+
+        {!loading && error && (
+          <div className="empty-state">
+            <h2>Something went wrong</h2>
+            <p>{error}</p>
+          </div>
+        )}
+
+        {!loading && !error && (
+          <>
+            <div className="food-grid">
+              {list.slice(0, 6).map(f => (
+                <FoodCard key={f._id} food={{ ...f, id: f._id }} />
+              ))}
+            </div>
+
+            {list.length === 0 && (
+              <div className="empty-state">
+                <h2>No dishes found</h2>
+                <p>Try searching for something else.</p>
+              </div>
+            )}
+          </>
         )}
 
         <div className="center-btn">
@@ -296,13 +315,11 @@ export default function Home() {
             Explore all dishes <ArrowRight size={17} />
           </Link>
         </div>
-
       </section>
 
       {/* FINAL CTA */}
 
       <section className="modern-cta container">
-
         <div className="modern-cta-copy">
           <span className="eyebrow">GOOD FOOD IS ALWAYS A GOOD IDEA</span>
 
@@ -334,7 +351,6 @@ export default function Home() {
             <span>Good things are cooking</span>
           </div>
         </div>
-
       </section>
     </>
   )
